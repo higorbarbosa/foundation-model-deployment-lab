@@ -1,0 +1,636 @@
+{
+  "endpoint": "finroute-9a455425ff",
+  "instance": 1,
+  "image": "1.2-1-cpu-py3",
+  "region": "us-east-1",
+  "until": 1798496363,
+  "api": "AWS_IAM",
+  "memory": 512,
+  "runs": [
+    {
+      "name": "Steady",
+      "workers": 1,
+      "seconds": 2.971,
+      "rows": [
+        {
+          "status": 200,
+          "serviceMs": 246,
+          "route": "Bedrock On-Demand",
+          "answer": "The customer's application is incomplete due to the missing proof of address.",
+          "tokensIn": 35,
+          "tokensOut": 16,
+          "stop": "end_turn",
+          "ms": 300,
+          "ticket": {
+            "kind": "priority",
+            "text": "A customer submitted a payroll slip but the proof of address is missing."
+          }
+        },
+        {
+          "status": 200,
+          "serviceMs": 332,
+          "route": "Bedrock On-Demand",
+          "answer": "The review team has received the requested documents and is verifying the signatures.",
+          "tokensIn": 34,
+          "tokensOut": 15,
+          "stop": "end_turn",
+          "ms": 382,
+          "ticket": {
+            "kind": "priority",
+            "text": "The review team received both requested documents and is checking the signatures."
+          }
+        },
+        {
+          "status": 200,
+          "serviceMs": 272,
+          "route": "Bedrock On-Demand",
+          "answer": "The application is on hold pending verification of employment details.",
+          "tokensIn": 33,
+          "tokensOut": 12,
+          "stop": "end_turn",
+          "ms": 325,
+          "ticket": {
+            "kind": "priority",
+            "text": "A new application is on hold while the employer confirms employment."
+          }
+        },
+        {
+          "status": 200,
+          "serviceMs": 217,
+          "route": "Bedrock On-Demand",
+          "answer": "The customer's application is incomplete due to the absence of proof of address.",
+          "tokensIn": 35,
+          "tokensOut": 17,
+          "stop": "end_turn",
+          "ms": 264,
+          "ticket": {
+            "kind": "priority",
+            "text": "A customer submitted a payroll slip but the proof of address is missing."
+          }
+        },
+        {
+          "status": 200,
+          "serviceMs": 295,
+          "route": "Bedrock On-Demand",
+          "answer": "The review team has received the requested documents and is verifying the signatures.",
+          "tokensIn": 34,
+          "tokensOut": 15,
+          "stop": "end_turn",
+          "ms": 357,
+          "ticket": {
+            "kind": "priority",
+            "text": "The review team received both requested documents and is checking the signatures."
+          }
+        },
+        {
+          "status": 200,
+          "serviceMs": 299,
+          "route": "Bedrock On-Demand",
+          "answer": "The application is on hold pending verification of employment details.",
+          "tokensIn": 33,
+          "tokensOut": 12,
+          "stop": "end_turn",
+          "ms": 354,
+          "ticket": {
+            "kind": "priority",
+            "text": "A new application is on hold while the employer confirms employment."
+          }
+        },
+        {
+          "status": 200,
+          "serviceMs": 289,
+          "route": "Bedrock On-Demand",
+          "answer": "The customer's application is incomplete due to the absence of proof of address.",
+          "tokensIn": 35,
+          "tokensOut": 17,
+          "stop": "end_turn",
+          "ms": 332,
+          "ticket": {
+            "kind": "priority",
+            "text": "A customer submitted a payroll slip but the proof of address is missing."
+          }
+        },
+        {
+          "status": 200,
+          "serviceMs": 275,
+          "route": "Bedrock On-Demand",
+          "answer": "The review team has received the requested documents and is verifying the signatures.",
+          "tokensIn": 34,
+          "tokensOut": 15,
+          "stop": "end_turn",
+          "ms": 317,
+          "ticket": {
+            "kind": "priority",
+            "text": "The review team received both requested documents and is checking the signatures."
+          }
+        },
+        {
+          "status": 200,
+          "serviceMs": 291,
+          "route": "Bedrock On-Demand",
+          "answer": "The application is on hold pending verification of employment details.",
+          "tokensIn": 33,
+          "tokensOut": 12,
+          "stop": "end_turn",
+          "ms": 336,
+          "ticket": {
+            "kind": "priority",
+            "text": "A new application is on hold while the employer confirms employment."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Burst",
+      "workers": 3,
+      "seconds": 1.654,
+      "rows": [
+        {
+          "status": 200,
+          "serviceMs": 279,
+          "route": "Bedrock On-Demand",
+          "answer": "A pending charge is a transaction that hasn't been completed yet and may still be processed.",
+          "tokensIn": 23,
+          "tokensOut": 20,
+          "stop": "end_turn",
+          "ms": 304,
+          "ticket": {
+            "kind": "faq",
+            "text": "What is a pending charge?"
+          }
+        },
+        {
+          "status": 200,
+          "serviceMs": 366,
+          "route": "Bedrock On-Demand",
+          "answer": "A statement cycle is the period during which your bank generates and sends you a summary of your account activity.",
+          "tokensIn": 23,
+          "tokensOut": 22,
+          "stop": "end_turn",
+          "ms": 1033,
+          "ticket": {
+            "kind": "faq",
+            "text": "What is a statement cycle?"
+          }
+        },
+        {
+          "status": 200,
+          "serviceMs": 368,
+          "route": "Bedrock On-Demand",
+          "answer": "A debit card is a plastic card that lets you spend money directly from your bank account.",
+          "tokensIn": 23,
+          "tokensOut": 19,
+          "stop": "end_turn",
+          "ms": 1007,
+          "ticket": {
+            "kind": "faq",
+            "text": "What is a debit card?"
+          }
+        },
+        {
+          "status": 200,
+          "serviceMs": 338,
+          "route": "Bedrock On-Demand",
+          "answer": "A pending charge is a transaction that hasn't been completed yet and may still be processed.",
+          "tokensIn": 23,
+          "tokensOut": 20,
+          "stop": "end_turn",
+          "ms": 396,
+          "ticket": {
+            "kind": "faq",
+            "text": "What is a pending charge?"
+          }
+        },
+        {
+          "status": 200,
+          "serviceMs": 328,
+          "route": "Bedrock On-Demand",
+          "answer": "A statement cycle is the period during which your bank generates and sends you a summary of your account activity.",
+          "tokensIn": 23,
+          "tokensOut": 22,
+          "stop": "end_turn",
+          "ms": 378,
+          "ticket": {
+            "kind": "faq",
+            "text": "What is a statement cycle?"
+          }
+        },
+        {
+          "status": 200,
+          "serviceMs": 266,
+          "route": "Bedrock On-Demand",
+          "answer": "A debit card is a plastic card that lets you spend money directly from your bank account.",
+          "tokensIn": 23,
+          "tokensOut": 19,
+          "stop": "end_turn",
+          "ms": 320,
+          "ticket": {
+            "kind": "faq",
+            "text": "What is a debit card?"
+          }
+        },
+        {
+          "status": 200,
+          "serviceMs": 306,
+          "route": "Bedrock On-Demand",
+          "answer": "A pending charge is a transaction that hasn't been completed yet and may still be processed.",
+          "tokensIn": 23,
+          "tokensOut": 20,
+          "stop": "end_turn",
+          "ms": 336,
+          "ticket": {
+            "kind": "faq",
+            "text": "What is a pending charge?"
+          }
+        },
+        {
+          "status": 200,
+          "serviceMs": 309,
+          "route": "Bedrock On-Demand",
+          "answer": "A statement cycle is the period during which your bank generates and sends you a summary of your account activity.",
+          "tokensIn": 23,
+          "tokensOut": 22,
+          "stop": "end_turn",
+          "ms": 356,
+          "ticket": {
+            "kind": "faq",
+            "text": "What is a statement cycle?"
+          }
+        },
+        {
+          "status": 200,
+          "serviceMs": 290,
+          "route": "Bedrock On-Demand",
+          "answer": "A debit card is a plastic card that lets you spend money directly from your bank account.",
+          "tokensIn": 23,
+          "tokensOut": 19,
+          "stop": "end_turn",
+          "ms": 324,
+          "ticket": {
+            "kind": "faq",
+            "text": "What is a debit card?"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Local",
+      "workers": 3,
+      "seconds": 0.267,
+      "rows": [
+        {
+          "status": 200,
+          "serviceMs": 30,
+          "route": "SageMaker CPU",
+          "answer": "transport",
+          "ms": 79,
+          "ticket": {
+            "kind": "transaction",
+            "text": "city taxi fare"
+          }
+        },
+        {
+          "status": 200,
+          "serviceMs": 64,
+          "route": "SageMaker CPU",
+          "answer": "groceries",
+          "ms": 128,
+          "ticket": {
+            "kind": "transaction",
+            "text": "fresh grocery market"
+          }
+        },
+        {
+          "status": 200,
+          "serviceMs": 65,
+          "route": "SageMaker CPU",
+          "answer": "utilities",
+          "ms": 113,
+          "ticket": {
+            "kind": "transaction",
+            "text": "electricity bill"
+          }
+        },
+        {
+          "status": 200,
+          "serviceMs": 16,
+          "route": "SageMaker CPU",
+          "answer": "transport",
+          "ms": 67,
+          "ticket": {
+            "kind": "transaction",
+            "text": "city taxi fare"
+          }
+        },
+        {
+          "status": 200,
+          "serviceMs": 19,
+          "route": "SageMaker CPU",
+          "answer": "groceries",
+          "ms": 48,
+          "ticket": {
+            "kind": "transaction",
+            "text": "fresh grocery market"
+          }
+        },
+        {
+          "status": 200,
+          "serviceMs": 19,
+          "route": "SageMaker CPU",
+          "answer": "utilities",
+          "ms": 76,
+          "ticket": {
+            "kind": "transaction",
+            "text": "electricity bill"
+          }
+        },
+        {
+          "status": 200,
+          "serviceMs": 22,
+          "route": "SageMaker CPU",
+          "answer": "transport",
+          "ms": 72,
+          "ticket": {
+            "kind": "transaction",
+            "text": "city taxi fare"
+          }
+        },
+        {
+          "status": 200,
+          "serviceMs": 16,
+          "route": "SageMaker CPU",
+          "answer": "groceries",
+          "ms": 87,
+          "ticket": {
+            "kind": "transaction",
+            "text": "fresh grocery market"
+          }
+        },
+        {
+          "status": 200,
+          "serviceMs": 15,
+          "route": "SageMaker CPU",
+          "answer": "utilities",
+          "ms": 61,
+          "ticket": {
+            "kind": "transaction",
+            "text": "electricity bill"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mixed",
+      "workers": 3,
+      "seconds": 1.083,
+      "rows": [
+        {
+          "status": 200,
+          "serviceMs": 335,
+          "route": "Bedrock On-Demand",
+          "answer": "A pending charge is a transaction that hasn't been completed yet and may still be processed.",
+          "tokensIn": 23,
+          "tokensOut": 20,
+          "stop": "end_turn",
+          "ms": 387,
+          "ticket": {
+            "kind": "faq",
+            "text": "What is a pending charge?"
+          }
+        },
+        {
+          "status": 200,
+          "serviceMs": 247,
+          "route": "Bedrock On-Demand",
+          "answer": "The customer's application is incomplete due to the absence of proof of address.",
+          "tokensIn": 35,
+          "tokensOut": 17,
+          "stop": "end_turn",
+          "ms": 301,
+          "ticket": {
+            "kind": "priority",
+            "text": "A customer submitted a payroll slip but the proof of address is missing."
+          }
+        },
+        {
+          "status": 200,
+          "serviceMs": 15,
+          "route": "SageMaker CPU",
+          "answer": "transport",
+          "ms": 64,
+          "ticket": {
+            "kind": "transaction",
+            "text": "city taxi fare"
+          }
+        },
+        {
+          "status": 200,
+          "serviceMs": 346,
+          "route": "Bedrock On-Demand",
+          "answer": "A statement cycle is the period during which your bank generates and sends you a summary of your account activity.",
+          "tokensIn": 23,
+          "tokensOut": 22,
+          "stop": "end_turn",
+          "ms": 392,
+          "ticket": {
+            "kind": "faq",
+            "text": "What is a statement cycle?"
+          }
+        },
+        {
+          "status": 200,
+          "serviceMs": 274,
+          "route": "Bedrock On-Demand",
+          "answer": "The review team has received the requested documents and is verifying the signatures.",
+          "tokensIn": 34,
+          "tokensOut": 15,
+          "stop": "end_turn",
+          "ms": 328,
+          "ticket": {
+            "kind": "priority",
+            "text": "The review team received both requested documents and is checking the signatures."
+          }
+        },
+        {
+          "status": 200,
+          "serviceMs": 16,
+          "route": "SageMaker CPU",
+          "answer": "groceries",
+          "ms": 42,
+          "ticket": {
+            "kind": "transaction",
+            "text": "fresh grocery market"
+          }
+        },
+        {
+          "status": 200,
+          "serviceMs": 251,
+          "route": "Bedrock On-Demand",
+          "answer": "A debit card is a plastic card that lets you spend money directly from your bank account.",
+          "tokensIn": 23,
+          "tokensOut": 19,
+          "stop": "end_turn",
+          "ms": 301,
+          "ticket": {
+            "kind": "faq",
+            "text": "What is a debit card?"
+          }
+        },
+        {
+          "status": 200,
+          "serviceMs": 270,
+          "route": "Bedrock On-Demand",
+          "answer": "The application is on hold pending verification of the applicant's employment.",
+          "tokensIn": 33,
+          "tokensOut": 15,
+          "stop": "end_turn",
+          "ms": 319,
+          "ticket": {
+            "kind": "priority",
+            "text": "A new application is on hold while the employer confirms employment."
+          }
+        },
+        {
+          "status": 200,
+          "serviceMs": 15,
+          "route": "SageMaker CPU",
+          "answer": "utilities",
+          "ms": 66,
+          "ticket": {
+            "kind": "transaction",
+            "text": "electricity bill"
+          }
+        },
+        {
+          "status": 200,
+          "serviceMs": 329,
+          "route": "Bedrock On-Demand",
+          "answer": "A pending charge is a transaction that hasn't been completed yet and may still be processed.",
+          "tokensIn": 23,
+          "tokensOut": 20,
+          "stop": "end_turn",
+          "ms": 387,
+          "ticket": {
+            "kind": "faq",
+            "text": "What is a pending charge?"
+          }
+        },
+        {
+          "status": 200,
+          "serviceMs": 279,
+          "route": "Bedrock On-Demand",
+          "answer": "The customer's application is incomplete due to the absence of proof of address.",
+          "tokensIn": 35,
+          "tokensOut": 17,
+          "stop": "end_turn",
+          "ms": 342,
+          "ticket": {
+            "kind": "priority",
+            "text": "A customer submitted a payroll slip but the proof of address is missing."
+          }
+        },
+        {
+          "status": 200,
+          "serviceMs": 15,
+          "route": "SageMaker CPU",
+          "answer": "transport",
+          "ms": 67,
+          "ticket": {
+            "kind": "transaction",
+            "text": "city taxi fare"
+          }
+        }
+      ]
+    }
+  ],
+  "invalid": {
+    "status": 400,
+    "detail": "{\"error\": \"Expected faq, priority or transaction and 1-400 characters\"}",
+    "ms": 655,
+    "ticket": {
+      "kind": "unknown",
+      "text": "test"
+    }
+  },
+  "warm": [
+    {
+      "status": 200,
+      "serviceMs": 386,
+      "route": "Bedrock On-Demand",
+      "answer": "A pending charge is a transaction that hasn't been completed yet and may still be processed.",
+      "tokensIn": 23,
+      "tokensOut": 20,
+      "stop": "end_turn",
+      "ms": 461,
+      "ticket": {
+        "kind": "faq",
+        "text": "What is a pending charge?"
+      }
+    },
+    {
+      "status": 200,
+      "serviceMs": 232,
+      "route": "Bedrock On-Demand",
+      "answer": "The customer's application is incomplete due to the absence of proof of address.",
+      "tokensIn": 35,
+      "tokensOut": 17,
+      "stop": "end_turn",
+      "ms": 297,
+      "ticket": {
+        "kind": "priority",
+        "text": "A customer submitted a payroll slip but the proof of address is missing."
+      }
+    },
+    {
+      "status": 200,
+      "serviceMs": 126,
+      "route": "SageMaker CPU",
+      "answer": "transport",
+      "ms": 197,
+      "ticket": {
+        "kind": "transaction",
+        "text": "city taxi fare"
+      }
+    }
+  ],
+  "metrics": {
+    "AWS/Lambda/Invocations": [
+      [
+        "2026-12-28T21:24:00+00:00",
+        43.0
+      ]
+    ],
+    "AWS/Lambda/Duration": [
+      [
+        "2026-12-28T21:24:00+00:00",
+        205.83
+      ]
+    ],
+    "AWS/SageMaker/Invocations": [
+      [
+        "2026-12-28T21:24:00+00:00",
+        14
+      ]
+    ],
+    "AWS/SageMaker/ModelLatency": [
+      [
+        "2026-12-28T21:24:00+00:00",
+        5180.07
+      ]
+    ]
+  },
+  "initialSageMakerSnapshot": {
+    "AWS/SageMaker/Invocations": [
+      [
+        "2026-12-28T21:24:00+00:00",
+        13.0
+      ]
+    ],
+    "AWS/SageMaker/ModelLatency": [
+      [
+        "2026-12-28T21:24:00+00:00",
+        5184.46
+      ]
+    ]
+  }
+}

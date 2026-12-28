@@ -1,0 +1,98 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>FinRoute · Inference lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f8;color:#102b40;font:19px/1.4 -apple-system,BlinkMacSystemFont,Arial,sans-serif}
+header,nav,.row{display:flex;align-items:center;gap:18px}header{background:#102b40;color:white;height:78px;padding:0 4%;font-size:17px}
+header b{font-size:29px;letter-spacing:-1px}header i{color:#6ae0cb;font-style:normal}header span{margin-left:auto}
+nav{background:white;padding:0 4%;border-bottom:1px solid #d9e1e7;gap:26px}
+button,input{font:inherit;color:inherit;padding:9px 16px;border-radius:8px;border:1px solid #c7d4de;background:white;cursor:pointer;font-size:17px}
+nav button{border:0;border-radius:0;padding:17px 0;border-bottom:4px solid white;font-weight:600}
+nav button.on{color:#006859;border-color:#008571;background:white}
+.on{background:#0a635b;color:white;border-color:#0a635b}
+main{width:92%;max-width:1440px;margin:30px auto}h1{font-size:36px;line-height:1.2;letter-spacing:-1px;margin:8px 0 12px}
+h2{font-size:23px;margin:0 0 18px}p{margin:8px 0 18px;color:#425970}
+small,.tag{font-size:15px;font-weight:650;letter-spacing:1px;text-transform:uppercase;color:#06695c}
+.row{flex-wrap:wrap;gap:10px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:20px 0}
+.duo{grid-template-columns:1.15fr 1fr}section{background:white;border-radius:14px;border:1px solid #d6e1e8;padding:22px 25px;min-width:0}
+strong{display:block;font-size:31px;margin:6px 0;font-variant-numeric:tabular-nums;letter-spacing:-.6px}
+.mute,footer{color:#52667a;font-size:17px}footer{margin:18px 0;border-left:4px solid #e99042;padding:7px 15px}
+.bar{height:15px;background:#e4edf1;border-radius:7px;margin:8px 0 14px;overflow:hidden}.bar div{height:100%;background:#088576;border-radius:7px}
+label{display:flex;align-items:center;justify-content:space-between;margin:10px 0;gap:12px}input{width:140px;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-size:17px;font-variant-numeric:tabular-nums}td,th{text-align:left;padding:6px 10px;border-bottom:1px solid #e5ecf1}th{color:#506478;font-size:15px}
+code{font-size:16px;overflow-wrap:anywhere}article{font-size:23px;line-height:1.5;padding:16px 0}details{margin:12px 0}summary{cursor:pointer}
+@media(max-width:900px){.grid{grid-template-columns:1fr}nav,header{flex-wrap:wrap;height:auto}section{overflow:auto}}
+@media(min-width:901px){main{margin:21px auto}.grid{margin:15px 0}section{padding:18px 23px}footer{margin:12px 0}td,th{padding:4px 10px}label{margin:8px 0}article{font-size:22px}h2{margin-bottom:12px}strong{font-size:29px}input{padding:7px 13px}}
+</style>
+<header><b><i>↗</i> FinRoute</b> / &nbsp; Model deployment lab <span>us-east-1 &nbsp; · &nbsp; <i>Offline replay</i></span></header>
+<nav></nav><main></main>
+<script>
+const d=DATA_HERE;
+const tabs=['Deployment','Playground','Traffic','Performance','CloudWatch','Cost explorer','Capacity planner']
+const names=['Gateway','Router','On-Demand','CPU endpoint','Cleanup timer']
+const runs=d.runs.map(r=>({...r,name:r.name==="Local"?"CPU":r.name})),all=runs.flatMap(r=>r.rows),ok=a=>a.filter(x=>x.status===200)
+const samples=[...runs.slice(0,3).flatMap(r=>r.rows.slice(0,3)),d.invalid]
+const sum=a=>a.reduce((x,y)=>x+y,0), avg=a=>a.length?sum(a)/a.length:0
+const fmt=x=>x.toLocaleString('en-US',{maximumFractionDigits:2}), money=x=>'$'+x.toFixed(2)
+const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const cards=(...args)=>'<div class="grid">'+args.map(([a,b,c])=>'<section><small>'+a+'</small><strong>'+b+'</strong><div class="mute">'+c+'</div></section>').join('')+'</div>'
+const duo=(a,b)=>'<div class="grid duo"><section>'+a+'</section><section>'+b+'</section></div>'
+const bar=(a,b,c,v=100)=>'<label><b>'+a+'</b>'+b+'</label><div class="bar"><div style="width:'+Math.min(100,c/v*100)+'%"></div></div>'
+const table=(cols,rows)=>'<table><tr>'+cols.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+rows.map(row=>'<tr>'+row.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</table>'
+const tabsFor=(arr,n,f)=>'<div class="row">'+arr.map((x,i)=>'<button class="'+(i===n?'on':'')+'" onclick="'+f+'('+i+')">'+x+'</button>').join('')+'</div>'
+let tab=0,idx=0
+function selectTab(i){tab=i;choose(0)}
+function choose(i){idx=i;draw()}
+function draw(){
+document.querySelector('nav').innerHTML=tabsFor(tabs,tab,'selectTab')
+let body='',note='',title='',desc='',menu=[],i=idx
+const metric=Object.keys(d.metrics||{})
+if(tab===0){
+ title='Follow a signed request';desc='Recorded configuration and route checks from the lab run. This file has no connection to AWS.';menu=names
+ let a=[
+ ['Amazon API Gateway','POST /route',d.api,'SigV4','CloudShell signs each request. The caller needs execute-api:Invoke on this route.','A signed request with an unknown operation exercises validation inside Lambda. An unsigned call stops at the gateway.'],
+ ['AWS Lambda','Python 3.12',d.memory+' MB','28 s timeout','The handler checks the operation and text before choosing an inference target.','The priority flag selects a summary prompt. It does not reserve throughput. A client-supplied flag is unsuitable for production authorization.'],
+ ['Amazon Bedrock','Nova Micro','64 tokens','On-Demand','Two instructions share one foundation model. The API reports input and output tokens for each successful generation.','The limit applies to generated tokens. A stop reason of max_tokens warrants a quality check. No model unit was purchased.'],
+ ['SageMaker AI','ml.m5.large',d.instance+' instance','CPU','The scikit-learn container fits a small TF-IDF and Naive Bayes pipeline at startup using twelve labeled examples.','Transaction descriptions stay on this route. An always-on instance incurs hosting charges during idle periods.'],
+ ['EventBridge Scheduler','60 min','Scheduled once','UTC','Scheduled deletion target: '+new Date(d.until*1000).toISOString()+'.','The timer only requests endpoint deletion. Run python3 lab.py clean for the API, roles, logs, bucket and model resources.']
+ ][i]
+ body=cards(['Component',a[0],'us-east-1'],['Setting',a[1],a[2]],['Behavior',a[3],'Deployment profile'])+duo('<h2>What happens here</h2>'+a[4]+'<p>'+a[5]+'</p>','<h2>Run evidence</h2>'+table(['Field','Recorded value'],[['Endpoint',esc(d.endpoint)],['Image tag',esc(d.image)],['API authorization',d.api],['Invalid request','HTTP '+d.invalid.status],['Warm-up calls',ok(d.warm).length+' successful']]))
+ note='The deployment view describes the recorded run. It does not indicate that an endpoint is still active.'
+}else if(tab===1){
+ let r=samples[i];title='Inspect a request';desc='Choose a recorded example. Use the signed CloudShell client for new requests.';menu=['Case 1','Case 2','Case 3','FAQ 1','FAQ 2','FAQ 3','Taxi','Market','Power','Invalid']
+ body=cards(['Operation',esc(r.ticket.kind),'POST /route'],['Destination',r.route||'Rejected','HTTP '+r.status],['Client time',r.ms+' ms',r.serviceMs==null?'No model call recorded':'SDK call · '+r.serviceMs+' ms'])+duo('<small>Input · synthetic</small><article>'+esc(r.ticket.text)+'</article><code>python3 lab.py ask '+esc(r.ticket.kind)+' &quot;'+esc(r.ticket.text)+'&quot;</code>','<small>Response</small><article>'+esc(r.answer||r.detail)+'</article><p>'+(r.tokensIn?r.tokensIn+' input · '+r.tokensOut+' output · '+r.stop:r.status===400?'Expected validation failure':'Classifier output · no generative tokens')+'</p>')
+ note='Check meaning as well as speed. Does the answer preserve the supplied facts without adding an approval or denial?'
+}else if(tab===2){
+ let r=runs[i],rows=r.rows;title='Replay the traffic test';desc='Rows follow submission order. Each worker takes another request as soon as it finishes.';menu=runs.map(x=>x.name)
+ body='<section style="margin-top:20px"><h2>'+r.name+' &nbsp; · &nbsp; '+r.workers+' worker'+(r.workers>1?'s':'')+' &nbsp; · &nbsp; '+r.seconds+' seconds</h2>'+table(['#','Operation','Target','HTTP','Client ms','SDK ms','Tokens in / out'],rows.map((x,j)=>[j+1,x.ticket.kind,x.route||'—',x.status,x.ms,x.serviceMs??'—',x.tokensIn?x.tokensIn+' / '+x.tokensOut:'—']))+'</section>'
+ note='Warm-ups and validation are excluded. The mixed run alternates FAQ, priority and transaction requests.'
+}else if(tab===3){
+ menu=['Mean','p95','Throughput','Success'];title='Compare the four workloads';desc='Client observations from the signed HTTP calls. Each scenario has a different request mix.'
+ let unit=['ms','ms','req/s','%'][i],vals=runs.map(r=>{let a=ok(r.rows).map(x=>x.ms).sort((a,b)=>a-b);return [avg(a),a[Math.ceil(a.length*.95)-1]||0,a.length/r.seconds,100*a.length/r.rows.length][i]})
+ body=cards(['Requests',all.length,'Four scenarios'],['Successful',ok(all).length,'HTTP 200'],['Largest worker pool','3','Client-side bound'])+duo('<h2>'+menu[i]+'</h2>'+vals.map((v,j)=>bar(runs[j].name,fmt(v)+' '+unit,v,Math.max(...vals)||1)).join(''),'<h2>How to read this</h2>'+['Mean client time includes the gateway, Lambda and the model call.','Nearest-rank p95 is the slowest successful call for these small samples.','Successful requests divided by elapsed wall time. Worker durations can overlap.','HTTP success measures availability during this run. Inspect the content separately.'][i]+'<p>Compare like workloads before making a sizing decision. A category prediction and a generated sentence perform different tasks.</p>')
+ note='This short run cannot establish a production service-level guarantee.'
+}else if(tab===4){
+ menu=['Lambda calls','Duration','Endpoint calls','Model latency'];title='Read the service metrics';desc='CloudWatch · one-minute periods · UTC · last hour at export';let k=metric[i],pts=d.metrics[k]||[],unit=['calls','ms','calls','µs'][i]
+ body=cards(['Namespace',k.split('/').slice(0,2).join('/'),'Resource scope'],['Metric',k.split('/')[2],i%2?'Average':'Sum'],['Data points',pts.length,'Nonempty periods'])+duo('<h2>Time series · '+unit+'</h2>'+pts.slice(-5).map(([t,v])=>bar(t.slice(11,16),fmt(v)+' '+unit,v,Math.max(...pts.map(p=>p[1]))||1)).join(''),'<h2>Interpretation</h2>'+['Lambda counts invalid requests and warm-ups too. API authorization failures that never reach Lambda do not appear here.','Lambda duration includes validation, routing and waiting for inference. Client latency also includes network time.','Only the transaction route invokes this endpoint. Include the warm-up when reconciling totals.','SageMaker reports model latency in microseconds. Divide by 1,000 to compare with milliseconds.'][i]+'<p>Data can arrive late. Run metrics again before cleanup if periods are missing.</p>')
+ note='Only the five latest nonempty periods are shown. Other tests on this endpoint may contribute.'
+}else{
+ let cost=tab===5
+ menu=cost?['Pilot','Growing','Busy','Always on']:['Input bound','Output bound','Balanced','Peak','Overflow']
+ title=cost?'Project monthly spend':'Plan dedicated capacity';desc=cost?'Estimate only · US East (N. Virginia) · on-demand tokens and one hosted CPU instance':'Hypothetical model units · illustrative limits and hourly rate · no reservation'
+ body=duo('<h2>Editable assumptions</h2>'+ (cost?['Generations / day','Days','Endpoint hours / day','USD / 1M input','USD / 1M output','USD / CPU hour']:['Input tokens / min','Output tokens / min','Input / MU / min','Output / MU / min','USD / MU-hour','Allocated units']).map((x,j)=>'<label>'+x+'<input type="number" min="0" step="any" oninput="calc()" value="'+(cost?[[1000,10000,100000,100000][i],30,[2,8,12,24][i],.035,.14,.115]:[[60000,30000,40000,120000,120000][i],[5000,12000,10000,18000,18000][i],20000,5000,2,[3,3,2,6,3][i]])[j]+'"></label>').join(''),'<div id="results"></div>')
+ note=cost?'Uses the measured mean tokens per successful generation. Excludes API, Lambda, logs, storage, transfer and taxes.':'Assumes 720 hours. Confirm model eligibility, commitment, actual limits and price. Overflow requires an explicit application policy.'
+}
+document.querySelector('main').innerHTML='<small>FinRoute &nbsp; / &nbsp; '+tabs[tab]+'</small><h1>'+title+'</h1><p>'+desc+'</p>'+tabsFor(menu,idx,'choose')+body+'<footer>'+note+'</footer>'
+if(tab>=5)calc()
+}
+function calc(){
+let [a,b,c,e,f,g]=Array.from(document.querySelectorAll('input'),x=>Math.max(0,+x.value)),dest=document.querySelector('#results')
+if(tab===5){
+let r=ok(all).filter(x=>x.tokensIn),u=avg(r.map(x=>x.tokensIn)),v=avg(r.map(x=>x.tokensOut)),od=a*b*(u*e+v*f)/1e6,cpu=b*c*g
+dest.innerHTML='<small>Monthly subtotal</small><strong>'+money(od+cpu)+'</strong>'+bar('On-Demand',money(od),od,od+cpu||1)+bar('CPU hosting',money(cpu),cpu,od+cpu||1)+'<p>Mean per generation · '+fmt(u)+' in / '+fmt(v)+' out</p>Equal spend at '+(b&&(u*e+v*f)?fmt(c*g*1e6/(u*e+v*f)):'—')+' generations/day. These services do different work.'
+}else{
+if(!c||!e){dest.textContent='Enter positive limits.';return}
+let x=Math.ceil(a/c),y=Math.ceil(b/e),m=Math.max(x,y),n=Math.floor(g)
+dest.innerHTML='<small>Estimated requirement</small><strong>'+m+' model units</strong>'+bar('Input',x+' MU',x,m||1)+bar('Output',y+' MU',y,m||1)+'<p>'+n+' whole units · '+money(n*f*720)+' / 30 days</p>Shortfall · '+Math.max(0,m-n)+' MU<br>Break-even On-Demand spend at full coverage · '+money(m*f)+'/hour.'
+}
+}
+draw()
+</script></html>

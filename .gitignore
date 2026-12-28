@@ -9,6 +9,6 @@ __pycache__/
 .session
 .pack/
 *.zip
-run*.json
+/run*.json
 model.tar.gz
 sample-local.json
