@@ -12,7 +12,7 @@ Vamos encaminhar requisições reais ao **Nova Micro sob demanda** e a um **endp
 
 [Respostas registradas](sample/run.json) · [Painel para download](report.html) · [Guia do código](code/README.md)
 
-**Dois caminhos para acompanhar.** Para explorar em 10 minutos sem custo, abra report.html no GitHub, clique em **Download raw file** e abra o arquivo baixado no navegador. Para executar na AWS, reserve de 20 a 35 minutos. Todas as capturas são do painel offline do FinRoute com dados da nossa execução na AWS. As duas últimas abas contêm projeções editáveis.
+**Dois caminhos para acompanhar.** Para explorar em 10 minutos sem custo, abra report.html no GitHub, clique em **Download raw file** e abra o arquivo baixado no navegador. Para executar na AWS, reserve de 20 a 35 minutos. As duas últimas abas contêm projeções editáveis.
 
 ## Inferência híbrida com requisições assinadas, API Gateway, Lambda e SageMaker AI
 
@@ -67,6 +67,18 @@ python3 lab.py prepare
 
 O [lab.py](lab.py) cria um bucket com nome exclusivo e envia model.tar.gz. Confira os [rótulos](code/examples.json) e o [classificador](code/inference.py). O TF-IDF atribui pesos às palavras. O Naive Bayes multinomial escolhe uma das três categorias. Até uma entrada desconhecida recebe um rótulo. Em produção, os casos incertos precisariam de revisão.
 
+Quando o prepare terminar, anote o nome do bucket no CloudShell. As telas da AWS mostram uma nova execução do lab. O painel conserva as medições originais, por isso os identificadores e tempos podem variar.
+
+![Saída do prepare no AWS CloudShell.](images/infra-create-cloudshell.png)
+
+*Saída do prepare no AWS CloudShell.*
+
+No S3, abra o bucket finroute da sua execução e entre em weights/. Confira se model.tar.gz tem tamanho maior que zero. Sem esse pacote, o contêiner não terá o código do classificador.
+
+![Pacote do classificador no S3.](images/infra-console-s3.png)
+
+*Pacote do classificador no S3.*
+
 ### 2. Inicie o endpoint e a API assinada
 
 ```bash
@@ -77,9 +89,47 @@ python3 lab.py status
 
 O comando start agenda a exclusão antes de solicitar a instância. Enquanto o SageMaker carrega o contêiner, api instala o roteador. Repita apenas **python3 lab.py status** até aparecer **InService**. Em caso de **Failed**, leia o motivo, confira o CloudWatch Logs e siga para a limpeza. Use **Deployment** no relatório de referência e exporte o seu na etapa 5.
 
+Em SageMaker AI → Inference → Models, abra o modelo finroute. Confira se Model data location aponta para o mesmo pacote. A imagem fornece o scikit-learn e a variável SAGEMAKER_PROGRAM indica qual script executar.
+
+![Imagem do scikit-learn e script de inferência.](images/infra-console-model.png)
+
+*Imagem do scikit-learn e script de inferência.*
+
+Em Endpoint configurations, abra a configuração com o mesmo sufixo. Na linha AllTraffic, confira se há uma única instância ml.m5.large. É aqui que você escolhe o hardware da inferência.
+
+![Variante de produção e quantidade de instâncias.](images/infra-console-variant.png)
+
+*Variante de produção e quantidade de instâncias.*
+
+Em Endpoints, procure o nome exibido pelo comando status. Enquanto aparecer Creating, o SageMaker ainda está preparando o ambiente. Repetir start agora pode atrapalhar a implantação.
+
+![Provisionamento em andamento.](images/infra-console-creating.png)
+
+*Provisionamento em andamento.*
+
+Atualize a página até ver InService. Esse estado confirma que o endpoint está pronto para receber tráfego. Ainda precisamos testar o caminho completo pela API.
+
+![Endpoint pronto para receber chamadas.](images/infra-verify-endpoint.png)
+
+*Endpoint pronto para receber chamadas.*
+
+No API Gateway, abra a API do lab e acesse Routes → POST /route. Confira se Authorization mostra IAM (built-in). Abrir a URL no navegador envia um GET sem assinatura e não testa essa rota.
+
+![Autorização da rota POST.](images/infra-console-route.png)
+
+*Autorização da rota POST.*
+
+Agora compare a configuração com o registro da implantação no painel.
+
 ![Gateway. AWS_IAM exige assinatura e permissão na rota.](images/01.png)
 
 *Gateway. AWS_IAM exige assinatura e permissão na rota.*
+
+Na função Lambda, abra Configuration → General configuration. Compare o timeout de 28 segundos com o tempo de resposta do modelo. A função pode encerrar a espera mesmo com o endpoint saudável.
+
+![Limites de memória e tempo da função.](images/infra-console-lambda.png)
+
+*Limites de memória e tempo da função.*
 
 O tempo limite do Lambda é de 28 segundos. Aumentá-lo por si só não estende o prazo do cliente. Um 502 pode indicar erro do serviço chamado ou problema na integração.
 
@@ -98,6 +148,12 @@ Em **SageMaker AI → Inference → Endpoints**, procure o nome exibido por stat
 ![CPU endpoint. A tag identifica a versão do contêiner scikit-learn.](images/04.png)
 
 *CPU endpoint. A tag identifica a versão do contêiner scikit-learn.*
+
+Em EventBridge Scheduler → Schedules, procure o nome do lab e confira se o agendamento está Enabled. Compare o horário em UTC com o tempo que falta para os testes. A proteção cobre o endpoint. A limpeza final continua necessária.
+
+![Exclusão agendada do endpoint.](images/infra-console-schedule.png)
+
+*Exclusão agendada do endpoint.*
 
 Confira o horário UTC. O agendamento só atua no endpoint. Se já foi executado, pule as chamadas restantes e faça a limpeza.
 
@@ -213,6 +269,12 @@ Mixed alterna as tarefas. Conte quatro chamadas de CPU e oito gerações. As 12 
 ![Mixed. O tipo de requisição determina o destino em cada linha.](images/19.png)
 
 *Mixed. O tipo de requisição determina o destino em cada linha.*
+
+Leia os códigos por grupo no CloudShell. Nesta repetição, as 39 chamadas de Steady, Burst, Local e Mixed retornaram 200. O erro da operação inválida é intencional e fica fora dessa conta.
+
+![Resultados dos quatro grupos de tráfego.](images/infra-verify-request.png)
+
+*Resultados dos quatro grupos de tráfego.*
 
 ### 5. Salve as medições e abra seu painel
 
@@ -360,6 +422,12 @@ python3 lab.py clean
 ```
 
 Espere **Endpoint absent** e a confirmação final. Procure o prefixo finroute- da sua execução em Endpoints, Endpoint configurations e Models do SageMaker. Confira Lambda, API Gateway, S3, funções IAM, EventBridge Scheduler e grupos de logs do CloudWatch. O script apaga o conteúdo do bucket do lab. Não armazene outros arquivos nele. As métricas expiram separadamente. Remova a cópia temporária no CloudShell só depois da conferência.
+
+Confira as duas mensagens finais no CloudShell. Endpoint absent confirma a remoção da instância hospedada. A mensagem seguinte registra o fim da limpeza dos recursos auxiliares.
+
+![Fim da limpeza no CloudShell.](images/infra-cleanup-cloudshell.png)
+
+*Fim da limpeza no CloudShell.*
 
 ## Se algo der errado
 

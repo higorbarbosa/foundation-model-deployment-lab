@@ -12,7 +12,7 @@ We’ll route real requests to **Nova Micro on demand** and a **scikit-learn CPU
 
 [Recorded responses](sample/run.json) · [Downloadable dashboard](report.html) · [Code guide](code/README.md)
 
-**Two ways to follow along.** For a free 10-minute replay, open report.html on GitHub, choose **Download raw file** and open the downloaded file in your browser. For the live route, allow 20–35 minutes. All screenshots are from the offline FinRoute dashboard built from our AWS run. The last two tabs contain editable projections.
+**Two ways to follow along.** For a free 10-minute replay, open report.html on GitHub, choose **Download raw file** and open the downloaded file in your browser. For the live route, allow 20–35 minutes. The last two tabs contain editable projections.
 
 ## Signed hybrid inference with API Gateway, Lambda and SageMaker AI
 
@@ -67,6 +67,18 @@ python3 lab.py prepare
 
 [lab.py](lab.py) creates a unique bucket and uploads model.tar.gz. Inspect [the labels](code/examples.json) and [the classifier](code/inference.py). TF-IDF gives words weights. Multinomial Naive Bayes picks one of three categories. Even an unfamiliar input gets a label. A real bank would need a review path for uncertain cases.
 
+When prepare finishes, note the bucket name in CloudShell. The AWS screenshots follow a fresh deployment. The dashboard retains the original benchmark, so IDs and timings will differ.
+
+![CloudShell preparation log.](images/infra-create-cloudshell.png)
+
+*CloudShell preparation log.*
+
+In S3, open weights/ in your finroute bucket. Check that model.tar.gz is present and nonempty. The container needs this archive to load the classifier code.
+
+![Classifier archive in S3.](images/infra-console-s3.png)
+
+*Classifier archive in S3.*
+
 ### 2. Start the endpoint and signed API
 
 ```bash
@@ -77,9 +89,47 @@ python3 lab.py status
 
 Start schedules deletion before requesting the instance. While SageMaker loads the container, api installs the router. Repeat only **python3 lab.py status** until **InService**. If you see **Failed**, read the reason, check CloudWatch Logs and proceed to cleanup. Use **Deployment** in the recorded report as a reference, then export your own in step 5.
 
+In SageMaker AI → Inference → Models, open the finroute model. Match Model data location to the archive. The image provides scikit-learn and SAGEMAKER_PROGRAM identifies the entry script.
+
+![Scikit-learn image and entry script.](images/infra-console-model.png)
+
+*Scikit-learn image and entry script.*
+
+Open the matching entry under Endpoint configurations. Check that AllTraffic specifies one ml.m5.large instance. This is where the deployment selects the hardware.
+
+![Production variant and instance count.](images/infra-console-variant.png)
+
+*Production variant and instance count.*
+
+Find the name printed by status under Endpoints. Creating means SageMaker is still provisioning the environment. Keep checking status instead of running start again.
+
+![Endpoint provisioning in progress.](images/infra-console-creating.png)
+
+*Endpoint provisioning in progress.*
+
+Refresh until you see InService. The endpoint can now accept traffic. A request through the API will test the rest of the path.
+
+![Endpoint ready for traffic.](images/infra-verify-endpoint.png)
+
+*Endpoint ready for traffic.*
+
+In API Gateway, open Routes → POST /route. Look for IAM (built-in) under Authorization. Opening the URL in a browser sends an unsigned GET and will not test this route.
+
+![IAM on the POST route.](images/infra-console-route.png)
+
+*IAM on the POST route.*
+
+Now compare the configuration with the deployment recorded in the dashboard.
+
 ![Gateway. AWS_IAM requires a signature and permission on the route.](images/01.png)
 
 *Gateway. AWS_IAM requires a signature and permission on the route.*
+
+In Lambda → Configuration → General configuration, check the 28-second timeout. The function can time out even when the endpoint is healthy.
+
+![Lambda memory and timeout.](images/infra-console-lambda.png)
+
+*Lambda memory and timeout.*
 
 The Lambda timeout is 28 seconds. Increasing it alone cannot extend a caller’s deadline. A 502 here signals an upstream error caught by the router or a gateway integration problem.
 
@@ -98,6 +148,12 @@ In **SageMaker AI → Inference → Endpoints**, find the name printed by status
 ![CPU endpoint. The image tag identifies the scikit-learn runtime.](images/04.png)
 
 *CPU endpoint. The image tag identifies the scikit-learn runtime.*
+
+In EventBridge Scheduler → Schedules, check for Enabled and compare the UTC deletion time with your test window. The schedule protects the endpoint. Run cleanup for the other resources.
+
+![Scheduled endpoint deletion.](images/infra-console-schedule.png)
+
+*Scheduled endpoint deletion.*
 
 Check the UTC deadline. The timer only targets the endpoint. If it has already fired, skip further calls and clean up.
 
@@ -213,6 +269,12 @@ Mixed makes the router alternate between tasks. Count the four CPU calls and eig
 ![Mixed. The request type determines the destination on every row.](images/19.png)
 
 *Mixed. The request type determines the destination on every row.*
+
+Read the status codes by group in CloudShell. All 39 requests across Steady, Burst, Local and Mixed returned 200 in this run. The deliberately invalid request is separate.
+
+![Status codes by traffic group.](images/infra-verify-request.png)
+
+*Status codes by traffic group.*
 
 ### 5. Save the measurements and open your dashboard
 
@@ -360,6 +422,12 @@ python3 lab.py clean
 ```
 
 Wait for **Endpoint absent** and the final removal message. Search for your finroute- prefix in SageMaker Endpoints, Endpoint configurations and Models. Check Lambda, API Gateway, S3, IAM roles, EventBridge Scheduler and CloudWatch log groups. The script removes the contents of the lab bucket, so keep unrelated files out of it. Metrics expire separately. Delete your temporary CloudShell clone only after verification.
+
+Read both final lines in CloudShell. Endpoint absent confirms the hosted endpoint is gone. The next line reports cleanup of the supporting resources.
+
+![Cleanup confirmation in CloudShell.](images/infra-cleanup-cloudshell.png)
+
+*Cleanup confirmation in CloudShell.*
 
 ## Troubleshooting
 
