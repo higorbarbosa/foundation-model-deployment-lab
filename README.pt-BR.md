@@ -4,11 +4,13 @@
 
 Quando uma equipe incorpora IA a um produto, escolher o modelo é só uma parte do trabalho. Alguém também precisa decidir quanta infraestrutura manter ligada entre as chamadas. A resposta pode mudar bastante entre um domingo tranquilo e uma segunda-feira movimentada.
 
-## O caso de uso
+## Conhecendo o FinRoute
 
-No nosso banco fictício, o FinRoute explica termos bancários aos clientes, resume solicitações pendentes para os analistas e categoriza compras. O analista precisa de uma frase sobre um documento que falta. Já no extrato, uma palavra basta para classificar a corrida de táxi. Será que vale enviar os dois pedidos a um modelo de linguagem?
+O FinRoute é uma aplicação bancária fictícia que explica termos financeiros, resume propostas pendentes e classifica despesas no extrato.
 
-Vamos encaminhar requisições reais ao **Nova Micro sob demanda** e a um **endpoint de CPU com scikit-learn**. Depois, vamos simular capacidade dedicada para a fila de análise. O exercício não toma decisões de crédito nem contrata Provisioned Throughput.
+Imagine dois pedidos. Um analista precisa saber qual documento falta em uma proposta. Já o extrato só precisa de uma categoria para uma corrida de táxi. Qual dessas tarefas exige uma resposta em texto livre?
+
+Vamos usar o Nova Micro sob demanda para gerar texto e um classificador em um endpoint de CPU do SageMaker para as despesas. A capacidade dedicada será apenas simulada. O exercício não compra capacidade nem toma decisões de crédito.
 
 [Respostas registradas](sample/run.json) · [Painel para download](report.html) · [Guia do código](code/README.md)
 
@@ -60,7 +62,9 @@ flowchart LR
 ├─ 📄 [`lab.py`](lab.py) — gerencia a implantação<br>
 └─ 📄 [`report.html`](report.html) — exibe a execução gravada localmente
 
-☁️ **O que será criado** · `lab.py prepare` — A etapa prepare cria um bucket S3 para os artefatos. A etapa start inicia um endpoint pago do SageMaker. A etapa api adiciona API Gateway e Lambda para roteamento.
+☁️ **O que vamos criar na AWS?**
+
+O comando `lab.py prepare` cria um bucket S3 para os artefatos. A etapa start inicia um endpoint pago do SageMaker. A etapa api adiciona API Gateway e Lambda para roteamento.
 
 Execute as verificações no CloudShell e confira a conta em particular. Use uma pasta nova por execução. Preserve o arquivo oculto .session até terminar a limpeza.
 

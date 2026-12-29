@@ -4,11 +4,13 @@
 
 When a team adds AI to a product, choosing a model is only part of the job. Someone also has to decide how much infrastructure to keep running between requests. A quiet Sunday and a busy Monday can lead to very different answers.
 
-## The use case
+## Meet FinRoute
 
-At our fictional bank, FinRoute explains banking terms to customers, summarizes pending applications for reviewers and assigns categories to purchases. A reviewer needs a sentence about a missing document. The statement screen needs just one word for a taxi ride. Should we send both to a language model?
+FinRoute is a fictional banking app that explains financial terms, summarizes pending applications and categorizes expenses on a statement.
 
-We’ll route real requests to **Nova Micro on demand** and a **scikit-learn CPU endpoint**, then use a separate simulator to plan dedicated capacity for the review queue. No credit decisions are made. No Provisioned Throughput is purchased.
+A reviewer needs to know which document is missing from an application. The statement needs a category for a taxi ride. Which task actually calls for free-form text?
+
+We’ll use Nova Micro on demand for writing and a classifier on a SageMaker CPU endpoint for expenses. We’ll simulate dedicated capacity without purchasing it. The exercise makes no credit decisions.
 
 [Recorded responses](sample/run.json) · [Downloadable dashboard](report.html) · [Code guide](code/README.md)
 
@@ -60,7 +62,9 @@ flowchart LR
 ├─ 📄 [`lab.py`](lab.py) — manages deployment stages<br>
 └─ 📄 [`report.html`](report.html) — opens the recorded run locally
 
-☁️ **What gets created** · `lab.py prepare` — Prepare creates an S3 bucket for artifacts. The start step launches a billable SageMaker endpoint. The api step adds API Gateway and Lambda for routing.
+☁️ **What will we create on AWS?**
+
+The `lab.py prepare` command creates an S3 bucket for artifacts. The start step launches a billable SageMaker endpoint. The api step adds API Gateway and Lambda for routing.
 
 Run these checks in CloudShell. Confirm the account privately. Use one fresh directory per run. Keep the hidden .session file until cleanup.
 
