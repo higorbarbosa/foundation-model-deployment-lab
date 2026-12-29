@@ -53,6 +53,15 @@ flowchart LR
 
 ### 1. Prepare o classificador
 
+#### Conhecendo a estrutura do projeto
+
+📂 **foundation-model-deployment-lab/**<br>
+├─ 📄 [`code/inference.py`](code/inference.py) — executa o classificador<br>
+├─ 📄 [`lab.py`](lab.py) — gerencia a implantação<br>
+└─ 📄 [`report.html`](report.html) — exibe a execução gravada localmente
+
+☁️ **O que será criado** · `lab.py prepare` — A etapa prepare cria um bucket S3 para os artefatos. A etapa start inicia um endpoint pago do SageMaker. A etapa api adiciona API Gateway e Lambda para roteamento.
+
 Execute as verificações no CloudShell e confira a conta em particular. Use uma pasta nova por execução. Preserve o arquivo oculto .session até terminar a limpeza.
 
 ```bash
@@ -62,6 +71,12 @@ git --version
 python3 -c 'import boto3; print(boto3.__version__)'
 git clone https://github.com/higorbarbosa/foundation-model-deployment-lab.git
 cd foundation-model-deployment-lab
+ls -1
+```
+
+Confira se a listagem inclui `code`. Se faltar, confira a pasta com `pwd` antes de continuar.
+
+```bash
 python3 lab.py prepare
 ```
 
